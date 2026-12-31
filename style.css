@@ -11,3 +11,19 @@ figcaption{display:flex;justify-content:space-between;gap:12px;padding:8px 0;fon
 @media(max-width:360px){.heading h1{font-size:43px}.stamp .kinds{gap:2px}.stamp .kinds label span{font-size:10px}.stamp-coords label{font-size:10px}.layers button{font-size:11px;padding-inline:6px}.tools button svg{width:17px;height:17px}.actionset #add{gap:3px;font-size:11px}.dimensions input{width:51px}.parameters output{font-size:15px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 .heading h1{max-width:20ch;font-size:clamp(42px,5.5vw,81px)}.summary-top h2{max-width:13ch}.measure{font-size:var(--plot-text,12px)}.point text{font-size:var(--label-size,10px)}@media(max-width:560px){.heading h1{font-size:39px;max-width:13ch;line-height:.98;letter-spacing:-.06em}.heading p{margin-top:5px}.summary-top h2{font-size:36px;max-width:none;line-height:1.02;letter-spacing:-.06em;overflow-wrap:normal}}@media(max-width:360px){.heading h1{font-size:35px}.summary-top h2{font-size:31px}}
+
+.scheme-strip{display:flex;align-items:center;flex-wrap:wrap;gap:12px 22px;padding:14px 0;border-top:1px solid #607577;color:#e2ece9}.scheme-strip>span{font-size:.85rem}.scheme-choices{display:flex;gap:6px;flex-wrap:wrap}.scheme-choices button{border:1px solid #9aaea9;border-radius:2px;background:#293f41;color:#fcf6df;min-height:42px;padding:8px 14px;font:inherit;font-weight:600;cursor:pointer}.scheme-choices button:hover,.scheme-choices button:focus-visible{background:#ffe094;color:#15282e}.scheme-choices button:disabled{background:transparent;color:#abbbb8;cursor:default;border-color:#7d9896}@media(max-width:540px){.scheme-strip{gap:7px}.scheme-strip>span{display:none}.scheme-choices{gap:5px}.scheme-choices button{padding:6px 8px;font-size:.88rem}.heading{padding-block:16px!important}.heading h1{font-size:clamp(2.1rem,9vw,3.2rem)!important}}@media(max-width:560px){
+header.shell{flex-wrap:wrap;gap:8px;padding-block:8px;min-height:0}
+header.shell .brand,header.shell .save-head{max-width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere}
+header.shell .brand svg{flex-shrink:0}.save-head svg{flex-shrink:0}
+.parameters{flex-wrap:wrap;align-items:flex-start}.dimensions{flex-wrap:wrap;min-width:0;gap:8px}.dimensions label{min-width:0;white-space:normal;overflow-wrap:anywhere}
+.parameters output{white-space:normal;max-width:100%;line-height:1.1;align-self:center}
+.tools,.actionset,.layers{flex-wrap:wrap;min-width:0;max-width:100%}.tools button{white-space:normal;min-width:0;max-width:100%;overflow-wrap:anywhere}.tools button svg{flex-shrink:0}
+.stamp{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.stamp fieldset{min-width:0;max-width:100%;flex-wrap:wrap;align-content:center}.stamp .kinds legend{position:static;float:none;width:100%;white-space:normal;overflow-wrap:anywhere}
+.stamp .kinds label{min-width:0;max-width:100%}.stamp .kinds label span{white-space:normal;overflow-wrap:anywhere}
+.stamp-coords{flex-wrap:wrap}.stamp-coords label{max-width:100%;min-width:0;flex-wrap:wrap}.stamp-number{flex-wrap:wrap}
+.schedule-title,.schedule-line,.schedule-total{grid-template-columns:minmax(0,1.08fr) minmax(0,.60fr) minmax(0,.78fr);overflow-wrap:anywhere}
+footer b,footer p,footer a{min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+}
+@media(max-width:560px){.summary-top h2{overflow-wrap:anywhere;word-break:normal}}

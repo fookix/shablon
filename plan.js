@@ -30,7 +30,7 @@ function checkDimensions(){
  if(!valid){$('#sizeNote').textContent='Ширина и длина 2–8 м; высота 2,2–4 м. Шаг 0,1 м. План пока не изменён.';return false}
  $('#sizeNote').textContent='';let nw=Math.round(w*100),nh=Math.round(h*100),nc=Math.round(c*100);
  if(nw!==state.w||nh!==state.h){const oldw=state.w,oldh=state.h,old=state.items.slice();state.w=nw;state.h=nh;state.items=[];
-  old.forEach(i=>{let p=vacant(i.x*nw/oldw,i.y*nh/oldh);if(p){i.x=p[0];i.y=p[1];state.items.push(i)}});tell('Размер плана изменён; точки сдвинуты пропорционально новым стенам.')}
+  previous=null;$('#schemeUndo').disabled=true;old.forEach(i=>{let p=vacant(i.x*nw/oldw,i.y*nh/oldh);if(p){i.x=p[0];i.y=p[1];state.items.push(i)}});tell('Размер плана изменён; точки сдвинуты пропорционально новым стенам.')}
  state.ceiling=nc;draw(true);return true
 }
 for(const id of ['width','length','height'])$('#'+id).addEventListener('change',()=>{if(!checkDimensions()){$('#width').value=state.w/100;$('#length').value=state.h/100;$('#height').value=state.ceiling/100;$('#sizeNote').textContent='Недопустимый размер; восстановлен предыдущий.'}});
@@ -80,6 +80,17 @@ function draw(reframe=false){
  $('#viewNote').textContent=state.light?'Пятна: условные конусы на высоте 0,8 м от пола, не карта яркости.':'Разметка центров светильников. Расстояния от левой и верхней стен.';
  $('#add').disabled=count>=18;$('#editor').dataset.empty=i?'false':'true';
 }
+let previous=null;
+function swapScheme(n){
+ const old=state.items.map(v=>({...v}));
+ if(n){previous={items:old,sel:state.sel};state.items=[];let id=1;
+ for(const yf of [.25,.75])for(const xf of n===4?[.25,.75]:[.2,.5,.8]){const [x,y]=roomPoint(xf*state.w,yf*state.h);state.items.push({id:id++,x,y,k:n===6&&xf===.5?'w':'n'})}state.sel=1;}
+ else if(previous){state.items=previous.items.map(v=>({...v}));state.sel=previous.sel;previous=null;}else return;
+ for(const g of markerNodes.values())g.remove();for(const b of beamNodes.values())b.remove();markerNodes.clear();beamNodes.clear();
+ state.next=Math.max(0,...state.items.map(v=>v.id))+1;mode(false);draw(true);
+ $('#schemeUndo').disabled=!previous;tell(n?'Расставлены '+n+(n===4?' светильника.':' светильников.')+' Можно передвигать каждую точку.':'Предыдущий план восстановлен.');
+}
+$('#schemeFour').onclick=()=>swapScheme(4);$('#schemeSix').onclick=()=>swapScheme(6);$('#schemeUndo').onclick=()=>swapScheme(0);
 let drag=null,down=null;
 svg.addEventListener('pointerdown',e=>{
  const g=e.target.closest('.point'),p=pos(e.clientX,e.clientY);
@@ -94,7 +105,7 @@ svg.addEventListener('pointerup',e=>{
 for(const evt of ['pointercancel','lostpointercapture'])svg.addEventListener(evt,()=>{drag=null;down=null});
 svg.addEventListener('keydown',e=>{if(e.target!==svg)return;if(state.add&&(e.key==='Enter'||e.key===' ')){e.preventDefault();addAt(state.w/2,state.h/2)}if(e.key==='Escape'&&state.add){mode(false);$('#add').focus()}});
 $('#add').addEventListener('click',()=>{mode(!state.add);if(state.add){svg.focus({preventScroll:true});tell('Нажмите внутри плана или Enter, чтобы добавить точку в центр.')}else tell('Добавление отменено.')});
-$('#reset').addEventListener('click',()=>{state.w=500;state.h=360;state.ceiling=270;state.items=initial();state.sel=1;state.next=7;state.light=true;$('#width').value=5;$('#length').value=3.6;$('#height').value=2.7;mode(false); // markers' event listeners hold original object references; rebuild on reset.
+$('#reset').addEventListener('click',()=>{previous=null;$('#schemeUndo').disabled=true;state.w=500;state.h=360;state.ceiling=270;state.items=initial();state.sel=1;state.next=7;state.light=true;$('#width').value=5;$('#length').value=3.6;$('#height').value=2.7;mode(false); // markers' event listeners hold original object references; rebuild on reset.
  for(const g of markerNodes.values())g.remove();for(const b of beamNodes.values())b.remove();markerNodes.clear();beamNodes.clear();draw(true);tell('Начальный план восстановлен.')});
 $('#select').addEventListener('change',()=>setSelected(Number($('#select').value)));
 all('input[name=kind]').forEach(e=>e.addEventListener('change',()=>{const i=selected();if(i){i.k=e.value;draw();tell('Точка '+i.id+': '+kinds[i.k].label.toLowerCase()+' светильник.')}}));
