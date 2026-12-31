@@ -34,14 +34,14 @@ function checkDimensions(){
  state.ceiling=nc;draw(true);return true
 }
 for(const id of ['width','length','height'])$('#'+id).addEventListener('change',()=>{if(!checkDimensions()){$('#width').value=state.w/100;$('#length').value=state.h/100;$('#height').value=state.ceiling/100;$('#sizeNote').textContent='Недопустимый размер; восстановлен предыдущий.'}});
-function measureLine(x1,y1,x2,y2,label,tx,ty){return '<path d="M'+x1+' '+y1+'L'+x2+' '+y2+'" stroke="#b1beb3" stroke-width=".85" fill="none"/><path d="M'+(x1-3)+' '+(y1+3)+'L'+(x1+3)+' '+(y1-3)+'M'+(x2-3)+' '+(y2+3)+'L'+(x2+3)+' '+(y2-3)+'" stroke="#c8cdbb" stroke-width="1.2"/><text x="'+tx+'" y="'+ty+'" text-anchor="middle" class="measure">'+label+'</text>'}
+function measureLine(x1,y1,x2,y2,label,tx,ty){return '<path d="M'+x1+' '+y1+'L'+x2+' '+y2+'" stroke="#b4b1be" stroke-width=".85" fill="none"/><path d="M'+(x1-3)+' '+(y1+3)+'L'+(x1+3)+' '+(y1-3)+'M'+(x2-3)+' '+(y2+3)+'L'+(x2+3)+' '+(y2-3)+'" stroke="#bfbbcd" stroke-width="1.2"/><text x="'+tx+'" y="'+ty+'" text-anchor="middle" class="measure">'+label+'</text>'}
 let oldBox='';
 function frame(){
  let w=state.w,h=state.h,box=[-70,-54,w+115,h+111].join(' ');
  if(oldBox!==box){svg.setAttribute('viewBox',box);oldBox=box}
  $('#clipRect').setAttribute('width',w);$('#clipRect').setAttribute('height',h);
- $('#walls').innerHTML='<rect x="-5" y="-5" width="'+(w+10)+'" height="'+(h+10)+'" fill="#e1e2cf"/><rect width="'+w+'" height="'+h+'" fill="#233e41" stroke="#c6d0bf" stroke-width=".8"/><rect width="'+w+'" height="'+h+'" fill="url(#major)"/>';
- let html='<path d="M0 -8V-24M'+w+' -8V-24M-8 0H-28M-8 '+h+'H-28" stroke="#b1beb3" stroke-width=".75"/>'+measureLine(0,-19,w,-19,met(w)+' м',w/2,-24)+measureLine(-24,0,-24,h,met(h)+' м',-35,h/2);
+ $('#walls').innerHTML='<rect x="-5" y="-5" width="'+(w+10)+'" height="'+(h+10)+'" fill="#e1e2cf"/><rect width="'+w+'" height="'+h+'" fill="#2d2b39" stroke="#c3bfd0" stroke-width=".8"/><rect width="'+w+'" height="'+h+'" fill="url(#major)"/>';
+ let html='<path d="M0 -8V-24M'+w+' -8V-24M-8 0H-28M-8 '+h+'H-28" stroke="#b4b1be" stroke-width=".75"/>'+measureLine(0,-19,w,-19,met(w)+' м',w/2,-24)+measureLine(-24,0,-24,h,met(h)+' м',-35,h/2);
  html+='<path d="M0 '+(h+26)+'H100M0 '+(h+22)+'V'+(h+30)+'M50 '+(h+22)+'V'+(h+30)+'M100 '+(h+22)+'V'+(h+30)+'" stroke="#e2ddc5" stroke-width="1.2" fill="none"/><text x="50" y="'+(h+43)+'" class="measure" text-anchor="middle">1 м</text><text x="'+w+'" y="'+(h+33)+'" class="measure" text-anchor="end">X → · Y ↓</text>';
  $('#scale').innerHTML=html;updateHit();
 }
@@ -49,6 +49,12 @@ function updateHit(){
  const m=svg.getScreenCTM();if(!m)return;const sx=Math.hypot(m.a,m.b);
  const hit=Math.max(10,20/sx);svg.style.setProperty('--label-size',Math.max(10,9/sx)+'px');svg.style.setProperty('--plot-text',Math.max(12,10/sx)+'px');markerNodes.forEach(g=>g.querySelector('.hit').setAttribute('r',hit));
 }
+function publish(){const n=state.items.length,standard=[4,6].includes(n);let desired=[],id=1;
+ if(standard)for(const yf of [.25,.75])for(const xf of n===4?[.25,.75]:[.2,.5,.8]){const [x,y]=roomPoint(xf*state.w,yf*state.h);desired.push({x,y,k:n===6&&xf===.5?'w':'n'})}
+ const preset=standard&&desired.every(test=>state.items.some(i=>i.x===test.x&&i.y===test.y&&i.k===test.k))?n:null;
+ document.dispatchEvent(new CustomEvent('ploskost:state',{detail:{w:state.w,h:state.h,items:state.items.map(v=>({...v})),preset}}));
+}
+document.addEventListener('ploskost:read',publish);
 function draw(reframe=false){
  if(reframe||!oldBox)frame();
  const i=selected();const w=state.w,h=state.h;
@@ -78,7 +84,7 @@ function draw(reframe=false){
  $('#nCount').textContent=n+' шт.';$('#wCount').textContent=a+' шт.';$('#nFlux').textContent=dash(n*400)+' лм';$('#wFlux').textContent=dash(a*600)+' лм';$('#total').textContent=count+' шт.';$('#flux').textContent=dash(flux)+' лм';
  $('#layout').setAttribute('aria-pressed',String(!state.light));$('#lighting').setAttribute('aria-pressed',String(state.light));
  $('#viewNote').textContent=state.light?'Пятна: условные конусы на высоте 0,8 м от пола, не карта яркости.':'Разметка центров светильников. Расстояния от левой и верхней стен.';
- $('#add').disabled=count>=18;$('#editor').dataset.empty=i?'false':'true';
+ $('#add').disabled=count>=18;$('#editor').dataset.empty=i?'false':'true';publish();
 }
 let previous=null;
 function swapScheme(n){
@@ -114,16 +120,16 @@ function removeSelected(){const i=selected();if(!i)return;const oldId=i.id;state
 $('#remove').addEventListener('click',removeSelected);$('#layout').addEventListener('click',()=>{state.light=false;draw()});$('#lighting').addEventListener('click',()=>{state.light=true;draw()});
 function exportSVG(){
  const {w,h,ceiling,items}=state;const width=Math.max(700,w+150),x=(width-w)/2,y=100,tableY=h+y+111,docH=tableY+items.length*26+145,count=items.length;
- const lines=[];const text=(x,y,txt,size=13,weight=400,align='start')=>'<text x="'+x+'" y="'+y+'" text-anchor="'+align+'" font-family="Arial, sans-serif" font-size="'+size+'" font-weight="'+weight+'" fill="#263a3b">'+txt+'</text>';
- lines.push('<svg xmlns="'+NS+'" width="'+width+'" height="'+docH+'" viewBox="0 0 '+width+' '+docH+'"><title>Плоскость: схема потолка</title><desc>Черновой эскиз '+met(w)+' на '+met(h)+' м; условные светильники.</desc><defs><clipPath id="room"><rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'"/></clipPath><pattern id="grid" width="50" height="50" patternUnits="userSpaceOnUse" x="'+x+'" y="'+y+'"><path d="M50 0H0V50" stroke="#bdc5b8" stroke-width=".6" fill="none"/></pattern></defs><rect width="100%" height="100%" fill="#f5f3e9"/>');
+ const lines=[];const text=(x,y,txt,size=13,weight=400,align='start')=>'<text x="'+x+'" y="'+y+'" text-anchor="'+align+'" font-family="Arial, sans-serif" font-size="'+size+'" font-weight="'+weight+'" fill="#2c2938">'+txt+'</text>';
+ lines.push('<svg xmlns="'+NS+'" width="'+width+'" height="'+docH+'" viewBox="0 0 '+width+' '+docH+'"><title>Плоскость: схема потолка</title><desc>Черновой эскиз '+met(w)+' на '+met(h)+' м; условные светильники.</desc><defs><clipPath id="room"><rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'"/></clipPath><pattern id="grid" width="50" height="50" patternUnits="userSpaceOnUse" x="'+x+'" y="'+y+'"><path d="M50 0H0V50" stroke="#bbb8c5" stroke-width=".6" fill="none"/></pattern></defs><rect width="100%" height="100%" fill="#f5f3e9"/>');
  lines.push(text(24,32,'ПЛОСКОСТЬ / ЭСКИЗ ПОТОЛКА',18,700),text(24,54,'Размер '+met(w)+' × '+met(h)+' м · высота '+met(ceiling)+' м · площадь '+decimal.format(w*h/10000)+' м²'),text(width-20,54,'Лист 01',12,400,'end'));
- lines.push('<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="#f0efdf" stroke="#263a3b" stroke-width="4"/><rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="url(#grid)"/>');
- lines.push('<g clip-path="url(#room)">');for(const i of items){lines.push('<circle cx="'+(x+i.x)+'" cy="'+(y+i.y)+'" r="'+diameter(i)/2+'" stroke="'+(i.k==='n'?'#ae8532':'#678271')+'" fill="none" stroke-dasharray="4 4" stroke-width="1"/>')}lines.push('</g>');
- for(const i of items){lines.push('<g transform="translate('+(x+i.x)+' '+(y+i.y)+')"><circle r="7" stroke="#263a3b" fill="'+(i.k==='n'?'#f1cb75':'#b9c9b2')+'" stroke-width="1.5"/><path d="'+(i.k==='n'?'M-4 0H4M0-4V4':'M0-4a4 4 0 1 0 0 8 4 4 0 1 0 0-8')+'" stroke="#263a3b" fill="none"/>'+text(10,-9,'№'+i.id,11,700)+'</g>')}
- lines.push('<path d="M'+x+' '+(y-10)+'V'+(y-28)+'M'+(x+w)+' '+(y-10)+'V'+(y-28)+'M'+x+' '+(y-19)+'H'+(x+w)+'M'+(x-12)+' '+y+'H'+(x-28)+'M'+(x-12)+' '+(y+h)+'H'+(x-28)+'M'+(x-22)+' '+y+'V'+(y+h)+'" stroke="#263a3b" stroke-width="1" fill="none"/>',text(x+w/2,y-23,met(w)+' м',13,700,'middle'),text(x-30,y+h/2,met(h)+' м',13,700,'end'));
- lines.push('<path d="M'+x+' '+(y+h+20)+'h100m-100-3v6m100-6v6" stroke="#263a3b" stroke-width="1" fill="none"/>',text(x+50,y+h+37,'1 м',12,400,'middle'),text(24,y+h+61,'Условный контур светового конуса на плоскости 0,8 м над полом.'));
+ lines.push('<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="#f0efdf" stroke="#2c2938" stroke-width="4"/><rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="url(#grid)"/>');
+ lines.push('<g clip-path="url(#room)">');for(const i of items){lines.push('<circle cx="'+(x+i.x)+'" cy="'+(y+i.y)+'" r="'+diameter(i)/2+'" stroke="'+(i.k==='n'?'#ae8532':'#6c6782')+'" fill="none" stroke-dasharray="4 4" stroke-width="1"/>')}lines.push('</g>');
+ for(const i of items){lines.push('<g transform="translate('+(x+i.x)+' '+(y+i.y)+')"><circle r="7" stroke="#2c2938" fill="'+(i.k==='n'?'#f1cb75':'#b8b4c7')+'" stroke-width="1.5"/><path d="'+(i.k==='n'?'M-4 0H4M0-4V4':'M0-4a4 4 0 1 0 0 8 4 4 0 1 0 0-8')+'" stroke="#2c2938" fill="none"/>'+text(10,-9,'№'+i.id,11,700)+'</g>')}
+ lines.push('<path d="M'+x+' '+(y-10)+'V'+(y-28)+'M'+(x+w)+' '+(y-10)+'V'+(y-28)+'M'+x+' '+(y-19)+'H'+(x+w)+'M'+(x-12)+' '+y+'H'+(x-28)+'M'+(x-12)+' '+(y+h)+'H'+(x-28)+'M'+(x-22)+' '+y+'V'+(y+h)+'" stroke="#2c2938" stroke-width="1" fill="none"/>',text(x+w/2,y-23,met(w)+' м',13,700,'middle'),text(x-30,y+h/2,met(h)+' м',13,700,'end'));
+ lines.push('<path d="M'+x+' '+(y+h+20)+'h100m-100-3v6m100-6v6" stroke="#2c2938" stroke-width="1" fill="none"/>',text(x+50,y+h+37,'1 м',12,400,'middle'),text(24,y+h+61,'Условный контур светового конуса на плоскости 0,8 м над полом.'));
  lines.push(text(24,tableY-25,'ВЕДОМОСТЬ ТОЧЕК',16,700),text(24,tableY,'№',12,700),text(78,tableY,'X, м',12,700),text(180,tableY,'Y, м',12,700),text(285,tableY,'ТИП / УГОЛ',12,700),text(width-25,tableY,'УСЛ. ПОТОК',12,700,'end'));
- for(let j=0;j<items.length;j++){const i=items[j],cy=tableY+27+j*26;lines.push('<path d="M24 '+(cy-17)+'H'+(width-24)+'" stroke="#a9b4a7" stroke-width=".8"/>',text(24,cy,'№ '+i.id),text(78,cy,met(i.x)),text(180,cy,met(i.y)),text(285,cy,kinds[i.k].label+' '+kinds[i.k].angle+'°'),text(width-25,cy,kinds[i.k].flux+' лм',13,400,'end'))}
+ for(let j=0;j<items.length;j++){const i=items[j],cy=tableY+27+j*26;lines.push('<path d="M24 '+(cy-17)+'H'+(width-24)+'" stroke="#aaa7b4" stroke-width=".8"/>',text(24,cy,'№ '+i.id),text(78,cy,met(i.x)),text(180,cy,met(i.y)),text(285,cy,kinds[i.k].label+' '+kinds[i.k].angle+'°'),text(width-25,cy,kinds[i.k].flux+' лм',13,400,'end'))}
  const flux=items.reduce((s,i)=>s+kinds[i.k].flux,0),bottom=tableY+items.length*26+25;
  lines.push(text(24,bottom,'Всего '+count+' шт. · '+dash(flux)+' лм (условно)',16,700),text(24,bottom+25,'Координаты X/Y — от левой/верхней стен. Сумма потока, не люксы.',12),text(24,bottom+44,'Углы 36° / 60° и потоки 400 / 600 лм — параметры учебной модели.',12),text(24,bottom+63,'Не проект монтажа, электрики или освещённости. Fookix.',12),'</svg>');
  return lines.join('');
