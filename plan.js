@@ -33,7 +33,7 @@ function checkDimensions(){
   previous=null;$('#schemeUndo').disabled=true;old.forEach(i=>{let p=vacant(i.x*nw/oldw,i.y*nh/oldh);if(p){i.x=p[0];i.y=p[1];state.items.push(i)}});tell('Размер плана изменён; точки сдвинуты пропорционально новым стенам.')}
  state.ceiling=nc;draw(true);return true
 }
-for(const id of ['width','length','height'])$('#'+id).addEventListener('change',()=>{if(!checkDimensions()){$('#width').value=state.w/100;$('#length').value=state.h/100;$('#height').value=state.ceiling/100;$('#sizeNote').textContent='Недопустимый размер; восстановлен предыдущий.'}});
+for(const id of ['width','length','height'])$('#'+id).addEventListener('change',()=>{if(!checkDimensions()){const bad=['width','length','height'].filter(key=>{const e=$('#'+key);return !e.validity.valid||!Number.isFinite(e.valueAsNumber)}),labels={width:'Ширина',length:'Длина',height:'Высота потолка'};const details=bad.map(key=>labels[key]+': '+$('#'+key).min.replace('.',',')+'–'+$('#'+key).max.replace('.',',')+' м, шаг 0,1 м').join('; ');$('#width').value=state.w/100;$('#length').value=state.h/100;$('#height').value=state.ceiling/100;$('#sizeNote').textContent=details+'. Недопустимый размер не применён, восстановлено предыдущее значение.'}});
 function measureLine(x1,y1,x2,y2,label,tx,ty){return '<path d="M'+x1+' '+y1+'L'+x2+' '+y2+'" stroke="#b4b1be" stroke-width=".85" fill="none"/><path d="M'+(x1-3)+' '+(y1+3)+'L'+(x1+3)+' '+(y1-3)+'M'+(x2-3)+' '+(y2+3)+'L'+(x2+3)+' '+(y2-3)+'" stroke="#bfbbcd" stroke-width="1.2"/><text x="'+tx+'" y="'+ty+'" text-anchor="middle" class="measure">'+label+'</text>'}
 let oldBox='';
 function frame(){
